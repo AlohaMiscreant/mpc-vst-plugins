@@ -11,7 +11,10 @@
     "spectral",
     "compressor",
     "metering",
-    "spectrum"
+    "spectrum",
+    "drums",
+    "vocal",
+    "punch"
   ],
   "homepage": "https://github.com/freqheads/focus-dx-mpc",
   "min_os": "3.10.1",
