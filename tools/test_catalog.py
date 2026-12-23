@@ -1001,6 +1001,57 @@ class BuildTest(Base):
         self.assertEqual(p["downloads"], 6)
         self.assertEqual(catalog_build.check_entry(dict(moved, previous_repos=["acme/new-home"])) != [], True)   # not its own repo
 
+    def test_a_checked_release_is_not_downloaded_again(self):
+        """A later build takes a release's check from <cache>/results: the same catalog, nothing downloaded. A replaced asset (a new id),
+        changed checking code and CATALOG_FULL each check the zip again."""
+        z1, z2 = self.build("1.0.0"), self.build("1.1.0")
+        cache, got = os.path.join(self.tmp, "cache"), []
+
+        class Counting(FakeGitHub):
+            def download(self, asset, dest):
+                got.append(asset["id"])
+                super().download(asset, dest)
+
+        def run(releases):
+            del got[:]
+            for n in os.listdir(cache) if os.path.isdir(cache) else []:
+                if n.endswith(".zip"):
+                    os.remove(os.path.join(cache, n))   # a new runner holds no zips, only the results
+            return catalog_build.build([self.ENTRY], Counting({"acme/test-synth": releases}, {1: z1, 2: z2, 3: z2}), cache, set())
+
+        both = [self.rel("v1.0.0", 1), self.rel("v1.1.0", 2)]
+        first = run(both)
+        self.assertEqual(sorted(got), [1, 2])
+        self.assertEqual([v["version"] for v in first[0]["plugins"][0]["versions"]], ["1.1.0", "1.0.0"], first[1])
+        again = run(both)
+        self.assertEqual(got, [])
+        self.assertEqual((again[0]["plugins"], again[1]), (first[0]["plugins"], first[1]))
+        run([self.rel("v1.0.0", 1), self.rel("v1.1.0", 3)])   # the newer release's zip was replaced
+        self.assertEqual(got, [3])
+        kept = catalog_build._TOOLS_HASH[:]
+        try:
+            catalog_build._TOOLS_HASH[:] = ["other checking code"]
+            run(both)
+            self.assertEqual(sorted(got), [1, 2])
+        finally:
+            catalog_build._TOOLS_HASH[:] = kept
+        os.environ["CATALOG_FULL"] = "1"
+        try:
+            run(both)
+            self.assertEqual(sorted(got), [1, 2])
+        finally:
+            del os.environ["CATALOG_FULL"]
+
+    def test_the_tools_hash_follows_every_file(self):
+        d = os.path.join(self.tmp, "t")
+        os.makedirs(os.path.join(d, "sub", "__pycache__"))
+        open(os.path.join(d, "a.py"), "w").write("x = 1\n")
+        first = catalog_build.tools_hash(d)
+        open(os.path.join(d, "sub", "__pycache__", "a.pyc"), "w").write("compiled")
+        self.assertEqual(catalog_build.tools_hash(d), first)
+        open(os.path.join(d, "sub", "rules.json"), "w").write("{}")
+        self.assertNotEqual(catalog_build.tools_hash(d), first)
+
     def escaped(self, version="1.0.0"):
         """A release zip as release.py wrote it before #1816: the folder's apostrophe XML-escaped in plugin-meta.xml's file=."""
         self.MANUFACTURER = "L'Acme"
