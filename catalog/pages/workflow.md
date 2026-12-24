@@ -181,9 +181,18 @@ Add a `tested.json` at the root of your repo's default branch to show it on the 
 The catalog is a list of plugins you point it at. It reads versions, links and checksums from your GitHub releases, so you never edit it for a new version. You can write the entry yourself, as below, or [have your AI agent do it](#2-list-it-in-the-catalog).
 
 ### What can be listed
-- **Open source**, or with public source and a license that limits use, such as non-commercial. Limited-use plugins carry a *Restricted use* badge.
+There are three ways to be listed. The full rules are in the [listing policy](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/POLICY.md).
+
+| Your plugin | How it is listed |
+|---|---|
+| **Open source**, or public source with a license that limits use, such as non-commercial (shown as *Restricted use*) | In the catalog: the steps below |
+| **Free, source kept private** | In the catalog, marked **Closed source**, with a warning before each install. See [Free closed-source plugins](#free-closed-source-plugins) |
+| **Paid**, or free closed-source that does not qualify | A link to your own page under **Other sources**. Nothing is hosted or installed |
+
+For an open-source entry you need:
+
 - **A GitHub repo** with the source and a license file.
-- **A release zip** built with this repo's `tools/release.py` (or its workflow) for 32-bit ARM MPC OS devices, with a version like `1.2.0`.
+- **A release zip** built with this repo's `tools/release.py` (or its workflow), for Gen1 and the Force (32-bit), Gen2 (64-bit) or both, with a version like `1.2.0`.
 - **No closed binaries**, and nothing that ships Akai's own skins or files. Do not include sound content you have no right to share.
 
 > Does your plugin need the user's own firmware to build, so that a built zip would contain someone else's code or ROMs? Then you can't publish a release. See [Plugins that can't ship a zip](#plugins-that-can-t-ship-a-zip) below.
@@ -211,7 +220,7 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 | Field | Notes |
 |---|---|
 | `id` | Lowercase letters, digits and hyphens. The file name must match. Never changes. |
-| `kind` | `instrument` or `effect` |
+| `kind` | `instrument`, `effect` or `addin`. A MIDI plugin is an `instrument` with `"role": "midi"` |
 | `license` | An SPDX id such as `MIT` or `GPL-3.0-only` |
 | `source_available` | `true` if the license is not on the open-source list but the source is public. Shows the *Restricted use* badge. |
 | `style` | One of the fixed styles for your kind in [`catalog/styles.json`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/styles.json), such as `polysynth`, `sampler-rompler`, `drum-machine`, `reverb` or `delay`. Required. |
@@ -252,6 +261,17 @@ Some plugins compile the user's own firmware into the plugin. Their build contai
 
 Your repo needs an open-source license and a root `LICENSE` file, a one-command build script and a `vX.Y.Z` git tag that contains it. Never put a `*-mpc-armv7.zip` on a GitHub release; the nightly build flags it. The pull request adds the same registry file with `"distribution": "build-yourself"` and three extra fields: `requires_user_files`, `build` and, for a build that installs several plugins, `components`. The [catalog README](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#if-your-plugin-cant-publish-a-zip-build-yourself) has a complete example.
 
+### Free closed-source plugins
+An instrument or effect you give away without publishing its source can be installed from the Plugin Manager and the website, on MPC OS 3.10.1 and later.
+
+- **Release** an Akai SDK zip (`*-mpc-sdk.zip`) on a public GitHub repo. The repo may hold no source. You ship no install script: the catalog adds its own.
+- **Submit it yourself**, from the account that owns the release repo, as `catalog/closed/<id>.json` with `"source": "closed"`, a `LicenseRef-...` license and `"min_os": "3.10.1"`.
+- **Track record:** two or more plugins in the catalog, a public release of yours at least 2 months old, or a maintainer vouching for you. Otherwise you start with one.
+- **Support:** have issues enabled or a contact link, and fix a break from an MPC OS update within 30 days.
+- Licensed code must allow closed distribution (no GPL or AGPL code without permission), and no firmware, ROMs or samples you lack the rights to.
+
+OpenMPC may audit a closed plugin at any time. Every condition is in the [listing policy](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/POLICY.md#free-closed-source-plugins-in-plugin-manager-adopted-2026-12-13).
+
 ### Keeping it working
 Keep the `uid`, the `.so` name and the catalog id fixed, and follow the [versioning rules](#versions) above. To pull a bad release, open a pull request adding `"<id>@<version>"` to `catalog/yanked.json`. It stays listed as yanked and is never offered as the latest.
 
@@ -273,7 +293,7 @@ Large drops are welcome. Reviewers check each one, so a big set may take more th
 - **The website's front pages show variety.** New This Week and the default sorts group by developer so no one developer fills a page, and rankings go by evidence (tested, Works for me, likes), not by how many plugins someone has.
 
 ### Rules of the road
-This is community software that runs as root on people's devices. Say what the plugin does, keep the source public, and fix release problems quickly. Maintainers may remove a plugin that is unsafe or misleading.
+This is community software that runs as root on people's devices. Say what the plugin does, say whether its source is public, and fix release problems quickly. Maintainers may remove a plugin that is unsafe or misleading.
 
 ### A desktop tool, not a plugin?
 A tool that runs on the user's computer next to an MPC (not a plugin, nothing installed on the device by the catalog) is listed on the **Companion apps** tab: add an entry to `catalog/apps.json` with your repo and, per platform, a pattern for the release asset: the nightly build then fills in the links, version and checksums from your newest stable release. See `catalog/README.md`.
