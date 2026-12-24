@@ -172,7 +172,9 @@ The catalog is open to anyone whose plugin fits the policy. These two rules keep
 - it has no "tested on" note (list it as untested rather than refusing it), no pinned screenshot or no plain summary;
 - the same plugin is already listed under another name or developer, or it is a fork or port with the original not credited in the summary or README (item 14).
 
-**Pace.** At most 10 new plugins per developer are merged in any 7 days, counted by merge date, oldest pull request first. Updates to listed plugins, moves of an existing entry (a listing to `catalog/closed/`, a batch move) and repo moves do not count. A developer with more opens an issue first and a maintainer agrees a schedule or a collection card with them. Nothing counts this for you yet: check the developer's new-entry pull requests merged in the last 7 days when a batch arrives. Past the limit, leave the rest open with the `paced` label and a short comment that says why they wait; take them oldest first as the window frees up. Never close a pull request for pace alone.
+**Pace.** At least 10 new plugins per developer are merged in any 7 days, oldest pull request first; merging more is fine when there is time to review them properly. It is a minimum, not a limit. The pre-check notes when a developer is already past 10 (counted by merge date; updates, moves of an existing entry and repo moves do not count).
+
+**Pre-check rows for the quality bar** (`tools/catalog_quality.py`, new entries only). It fails a new entry with no screenshot (addins excepted), or with the same name or screenshot URL as a listed one. It asks you to look at: a likely variant (same style and similar summary, or one name extending the same developer's other), a summary that reads as a helper for another plugin, and a missing `tested.json` record. It compares with `main`, not with other open pull requests, and does not compare binaries. Whether a plugin does something of its own is yours to decide.
 
 ## Hand it to a maintainer
 

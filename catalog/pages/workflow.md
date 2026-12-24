@@ -216,7 +216,7 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 | `source_available` | `true` if the license is not on the open-source list but the source is public. Shows the *Restricted use* badge. |
 | `style` | One of the fixed styles for your kind in [`catalog/styles.json`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/styles.json), such as `polysynth`, `sampler-rompler`, `drum-machine`, `reverb` or `delay`. Required. |
 | `tags` | 2 to 8 tags from [`catalog/tags.json`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/tags.json): what it is (`granular`, `tape-echo`), what it sounds like (`pads`, `drums`), its character (`lo-fi`, `ambient`), what inspired it (`tr-808`), what it is built on (`airwindows`). Don't repeat the kind or style. CI refuses a tag not in the file and names the spelling to use; if none fits, add yours to the right group in the same PR. Required. |
-| `screenshot` | Optional. An `https://` link to an image, shown at the top of your card; see [Screenshots](#screenshots). |
+| `screenshot` | Required for a new plugin. An `https://` link to an image, shown at the top of your card; see [Screenshots](#screenshots). |
 | `homepage` | Optional link |
 | `asset_pattern` | Optional. Which release file to use. The default is `*-mpc-armv7.zip`. |
 | `collection` | Optional. The id of a `catalog/collections/<id>.json` for your repo, so several plugins show as one card. Needed when one repo lists more than 5 plugins by the same author; see [catalog/README.md](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#many-plugins-from-one-repo-a-collection). |
@@ -266,10 +266,10 @@ Anyone can list a plugin that fits the policy. To keep the catalog useful as it 
 
 ### How many at once
 
-Large drops are welcome, but the reviewers have to be able to check them and the catalog has to stay readable while they land. Large sets are also paced so that one developer's releases don't crowd out everyone else's.
+Large drops are welcome. Reviewers check each one, so a big set may take more than a week to get through.
 
-- **Up to 10 new plugins per developer are merged in any 7 days**, oldest pull request first. Open as many as you like: the rest stay open with the `paced` label and are reviewed in turn, so nothing is closed or lost. Updates to plugins already listed, moves of an existing entry (for example from a listing to a closed-source entry) and repo moves do not count.
-- **More than that?** Open an issue first. The reviewers will agree a schedule, or a collection card, with you. This is so each one can be checked properly, not to turn anyone away.
+- **At least 10 new plugins per developer are merged in any 7 days**, oldest pull request first, and more when the reviewers have time. Open as many as you like: the rest are reviewed in turn, so nothing is closed or lost.
+- **Sending a large set?** An issue first helps: the reviewers can agree an order, or a collection card, with you.
 - **The website's front pages show variety.** New This Week and the default sorts group by developer so no one developer fills a page, and rankings go by evidence (tested, Works for me, likes), not by how many plugins someone has.
 
 ### Rules of the road
